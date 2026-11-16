@@ -1,0 +1,57 @@
+// All the pages and which ones need a login.
+import { Link, Route, Routes } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import AppShell from './components/AppShell.jsx';
+import Signup from './pages/Signup.jsx';
+import VerifyEmail from './pages/VerifyEmail.jsx';
+import Login from './pages/Login.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
+import Home from './pages/Home.jsx';
+import Profile from './pages/Profile.jsx';
+import ComingSoon from './pages/ComingSoon.jsx';
+
+function NotFound() {
+  return (
+    <main className="center-page">
+      <h1>Page not found</h1>
+      <p className="muted">That address does not exist on Mila?.</p>
+      <Link className="btn btn-primary" to="/">Go to the home page</Link>
+    </main>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Public pages */}
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+
+      {/* Pages that need a login */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route
+            path="/my-listings"
+            element={<ComingSoon title="My Listings" text="Your reported items will appear here once listings are built in Sprint 2." />}
+          />
+          <Route
+            path="/my-claims"
+            element={<ComingSoon title="My Claims" text="Claims you submit will appear here once claims are built in Sprint 4." />}
+          />
+          <Route
+            path="/listings/new"
+            element={<ComingSoon title="Report an item" text="The Report an Item form arrives in Sprint 2." />}
+          />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
