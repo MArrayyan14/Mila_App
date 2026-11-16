@@ -1,0 +1,79 @@
+-- Mila? database schema (Sprint 1).
+-- Safe to run more than once. Run it with:  npm run migrate
+--
+-- T-1.1  users table
+-- T-2.1  categories, locations, listings and claims tables (used from Sprint 2)
+-- The "session" table is created automatically by connect-pg-simple.
+
+CREATE TABLE IF NOT EXISTS users (
+  user_id                    SERIAL PRIMARY KEY,
+  full_name                  VARCHAR(100) NOT NULL,
+  university_email           VARCHAR(255) NOT NULL UNIQUE,
+  password_hash              VARCHAR(255) NOT NULL,
+  role                       VARCHAR(10)  NOT NULL CHECK (role IN ('Student', 'Staff', 'Admin')),
+  contact_number             VARCHAR(20),
+  profile_picture_url        TEXT,
+  is_verified                BOOLEAN      NOT NULL DEFAULT FALSE,
+  verification_token_hash    VARCHAR(64),
+  verification_token_expiry  TIMESTAMPTZ,
+  reset_token_hash           VARCHAR(64),
+  reset_token_expiry         TIMESTAMPTZ,
+  failed_login_attempts      INTEGER      NOT NULL DEFAULT 0,
+  first_failed_at            TIMESTAMPTZ,
+  lockout_until              TIMESTAMPTZ,
+  created_at                 TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_verification_token ON users (verification_token_hash);
+CREATE INDEX IF NOT EXISTS idx_users_reset_token ON users (reset_token_hash);
+
+CREATE TABLE IF NOT EXISTS categories (
+  category_id  SERIAL PRIMARY KEY,
+  name         VARCHAR(100) NOT NULL UNIQUE,
+  is_active    BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS locations (
+  location_id  SERIAL PRIMARY KEY,
+  name         VARCHAR(100) NOT NULL UNIQUE,
+  is_active    BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS listings (
+  listing_id             SERIAL PRIMARY KEY,
+  user_id                INTEGER NOT NULL REFERENCES users (user_id),
+  category_id            INTEGER NOT NULL REFERENCES categories (category_id),
+  location_id            INTEGER NOT NULL REFERENCES locations (location_id),
+  other_location_text    VARCHAR(100),
+  type                   VARCHAR(5)  NOT NULL CHECK (type IN ('Lost', 'Found')),
+  title                  VARCHAR(80) NOT NULL,
+  description            VARCHAR(500) NOT NULL,
+  item_date_time         TIMESTAMPTZ NOT NULL,
+  image_url              TEXT,
+  status                 VARCHAR(40) NOT NULL DEFAULT 'Active'
+                         CHECK (status IN ('Active', 'Pending Claim', 'Claimed',
+                                           'Pending Recovery Confirmation', 'Recovered',
+                                           'Expired', 'Archived')),
+  recovery_initiated_by  INTEGER REFERENCES users (user_id),
+  recovery_confirmed_by  INTEGER REFERENCES users (user_id),
+  recovery_confirmed_at  TIMESTAMPTZ,
+  created_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
+  deleted_at             TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS claims (
+  claim_id              SERIAL PRIMARY KEY,
+  listing_id            INTEGER NOT NULL REFERENCES listings (listing_id),
+  claimant_id           INTEGER NOT NULL REFERENCES users (user_id),
+  proof_of_ownership    TEXT NOT NULL,
+  supporting_photo_url  TEXT,
+  preferred_contact     VARCHAR(100) NOT NULL,
+  status                VARCHAR(10) NOT NULL DEFAULT 'Pending'
+                        CHECK (status IN ('Pending', 'Accepted', 'Rejected', 'Closed')),
+  rejection_reason      TEXT,
+  created_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- A user can only have one pending claim on the same listing.
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_pending_claim
+  ON claims (listing_id, claimant_id) WHERE status = 'Pending';
