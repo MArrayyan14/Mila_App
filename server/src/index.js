@@ -1,0 +1,55 @@
+// Mila? API server: Express + express-session (stored in PostgreSQL) under /api/v1.
+const express = require('express');
+const cors = require('cors');
+const session = require('express-session');
+const PgSession = require('connect-pg-simple')(session);
+
+const config = require('./config');
+const db = require('./db');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/auth');
+const userRoutes = require('./routes/users');
+
+const app = express();
+
+// The React app calls this API from another origin and must send the session cookie.
+app.use(cors({ origin: config.clientUrl, credentials: true }));
+app.use(express.json());
+
+// Server-side sessions: the cookie holds only the session id (HttpOnly).
+app.use(
+  session({
+    name: 'mila.sid',
+    store: new PgSession({ pool: db, createTableIfMissing: true }),
+    secret: config.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: config.isProduction,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    },
+  })
+);
+
+const api = express.Router();
+api.get('/health', (req, res) => res.json({ ok: true }));
+api.get('/health/db', async (req, res, next) => {
+  try {
+    await db.query('SELECT 1');
+    res.json({ ok: true, database: 'connected' });
+  } catch (err) {
+    next(err);
+  }
+});
+api.use('/auth', authRoutes);
+api.use('/users', userRoutes);
+
+app.use('/api/v1', api);
+app.use(notFound);
+app.use(errorHandler);
+
+app.listen(config.port, () => {
+  console.log(`Mila? API running on http://localhost:${config.port}/api/v1`);
+});
