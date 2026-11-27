@@ -17,7 +17,10 @@ export default function Home() {
         <p className="muted">
           Reported items will show up here, newest first. Browsing and search arrive in Sprint 3.
         </p>
-        <Link className="btn btn-primary" to="/listings/new">+ New Listing</Link>
+        <div className="actions-row actions-center">
+          <Link className="btn btn-primary" to="/listings/new">+ New Listing</Link>
+          <Link className="btn btn-ghost" to="/my-listings">My Listings</Link>
+        </div>
       </section>
     </>
   );

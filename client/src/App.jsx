@@ -10,6 +10,10 @@ import ResetPassword from './pages/ResetPassword.jsx';
 import Home from './pages/Home.jsx';
 import Profile from './pages/Profile.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
+import NewListing from './pages/NewListing.jsx';
+import EditListing from './pages/EditListing.jsx';
+import ListingDetail from './pages/ListingDetail.jsx';
+import MyListings from './pages/MyListings.jsx';
 
 function NotFound() {
   return (
@@ -36,18 +40,14 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route path="/" element={<Home />} />
           <Route path="/profile" element={<Profile />} />
-          <Route
-            path="/my-listings"
-            element={<ComingSoon title="My Listings" text="Your reported items will appear here once listings are built in Sprint 2." />}
-          />
+          <Route path="/my-listings" element={<MyListings />} />
           <Route
             path="/my-claims"
             element={<ComingSoon title="My Claims" text="Claims you submit will appear here once claims are built in Sprint 4." />}
           />
-          <Route
-            path="/listings/new"
-            element={<ComingSoon title="Report an item" text="The Report an Item form arrives in Sprint 2." />}
-          />
+          <Route path="/listings/new" element={<NewListing />} />
+          <Route path="/listings/:id" element={<ListingDetail />} />
+          <Route path="/listings/:id/edit" element={<EditListing />} />
         </Route>
       </Route>
 
