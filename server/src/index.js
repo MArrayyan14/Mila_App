@@ -9,6 +9,9 @@ const db = require('./db');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
+const listingRoutes = require('./routes/listings');
+const referenceRoutes = require('./routes/reference');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 
@@ -45,6 +48,9 @@ api.get('/health/db', async (req, res, next) => {
 });
 api.use('/auth', authRoutes);
 api.use('/users', userRoutes);
+api.use('/listings', listingRoutes);
+api.use('/admin', adminRoutes);
+api.use(referenceRoutes); // GET /categories and GET /locations
 
 app.use('/api/v1', api);
 app.use(notFound);

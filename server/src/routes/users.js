@@ -1,5 +1,6 @@
 // Account endpoints for the logged-in user (API Reference section 3).
 //   GET /users/me     PUT /users/me     PUT /users/me/password
+//   GET /users/me/listings   (the user's own listings, optional ?status=)
 const express = require('express');
 const bcrypt = require('bcryptjs');
 
@@ -11,6 +12,8 @@ const {
   isValidContactNumber,
   isHttpsUrl,
 } = require('../utils/validators');
+const { LISTING_SELECT, toListing } = require('../utils/listingQueries');
+const { LISTING_STATUSES } = require('../utils/listingStatus');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -119,6 +122,26 @@ router.put('/me/password', asyncHandler(async (req, res) => {
   const newHash = await bcrypt.hash(newPassword, 10);
   await db.query('UPDATE users SET password_hash = $1 WHERE user_id = $2', [newHash, req.session.userId]);
   res.json({ message: 'Password changed' });
+}));
+
+// ------------------------------------------------- GET /users/me/listings
+// Every listing the user created, newest first, including Recovered, Expired and Archived ones.
+// Add ?status=Active (or any other status) to see only that status.
+router.get('/me/listings', asyncHandler(async (req, res) => {
+  const { status } = req.query;
+  if (status !== undefined && (typeof status !== 'string' || !LISTING_STATUSES.includes(status))) {
+    return res.status(400).json({ message: 'Invalid status value' });
+  }
+
+  const params = [req.session.userId];
+  let where = 'WHERE l.user_id = $1 AND l.deleted_at IS NULL';
+  if (status) {
+    params.push(status);
+    where += ' AND l.status = $2';
+  }
+
+  const { rows } = await db.query(`${LISTING_SELECT} ${where} ORDER BY l.created_at DESC`, params);
+  res.json(rows.map((row) => toListing(row, req.session.userId)));
 }));
 
 module.exports = router;

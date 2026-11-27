@@ -77,3 +77,13 @@ CREATE TABLE IF NOT EXISTS claims (
 -- A user can only have one pending claim on the same listing.
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_pending_claim
   ON claims (listing_id, claimant_id) WHERE status = 'Pending';
+
+-- Sprint 2: Listing renewal and indexes
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS renewed_at TIMESTAMPTZ;
+
+CREATE INDEX IF NOT EXISTS idx_listings_user ON listings (user_id);
+CREATE INDEX IF NOT EXISTS idx_listings_category ON listings (category_id);
+CREATE INDEX IF NOT EXISTS idx_listings_location ON listings (location_id);
+CREATE INDEX IF NOT EXISTS idx_listings_type ON listings (type);
+CREATE INDEX IF NOT EXISTS idx_listings_status ON listings (status);
+CREATE INDEX IF NOT EXISTS idx_listings_created ON listings (created_at DESC);
