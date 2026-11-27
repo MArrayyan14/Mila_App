@@ -63,7 +63,22 @@ function sendPasswordResetEmail(to, fullName, link) {
   );
 }
 
+// Sprint 2: tells the owner their listing expired and can be renewed or archived.
+function sendListingExpiredEmail(to, fullName, listingTitle, listingUrl) {
+  return sendBrevoTemplate(
+    to,
+    fullName,
+    config.brevo.expiryTemplateId,
+    {
+      fullName,
+      listingTitle,
+      listingUrl,
+    }
+  );
+}
+
 module.exports = {
   sendVerificationEmail,
   sendPasswordResetEmail,
+  sendListingExpiredEmail,
 };

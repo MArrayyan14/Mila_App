@@ -12,6 +12,7 @@ const userRoutes = require('./routes/users');
 const listingRoutes = require('./routes/listings');
 const referenceRoutes = require('./routes/reference');
 const adminRoutes = require('./routes/admin');
+const { startExpiryJob } = require('./jobs/expiryJob');
 
 const app = express();
 
@@ -58,4 +59,5 @@ app.use(errorHandler);
 
 app.listen(config.port, () => {
   console.log(`Mila? API running on http://localhost:${config.port}/api/v1`);
+  startExpiryJob();
 });
