@@ -12,6 +12,8 @@ const userRoutes = require('./routes/users');
 const listingRoutes = require('./routes/listings');
 const referenceRoutes = require('./routes/reference');
 const adminRoutes = require('./routes/admin');
+const notificationRoutes = require('./routes/notifications');
+const { startExpiryJob } = require('./jobs/expiryJob');
 
 const app = express();
 
@@ -50,6 +52,7 @@ api.use('/auth', authRoutes);
 api.use('/users', userRoutes);
 api.use('/listings', listingRoutes);
 api.use('/admin', adminRoutes);
+api.use('/notifications', notificationRoutes);
 api.use(referenceRoutes); // GET /categories and GET /locations
 
 app.use('/api/v1', api);
@@ -58,4 +61,5 @@ app.use(errorHandler);
 
 app.listen(config.port, () => {
   console.log(`Mila? API running on http://localhost:${config.port}/api/v1`);
+  startExpiryJob();
 });

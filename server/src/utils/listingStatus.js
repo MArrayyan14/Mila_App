@@ -28,9 +28,12 @@ const TRANSITIONS = {
   [STATUS.ARCHIVED]: [],
 };
 
-// Statuses that any logged-in user may open by link. The other statuses are only
-// visible to the owner (and, from Sprint 4, the accepted claimant) and to admins.
-const PUBLIC_STATUSES = [STATUS.ACTIVE, STATUS.PENDING_CLAIM, STATUS.EXPIRED];
+// Statuses that any logged-in user may open by link. Browse lists Active ones by default,
+// and the status filter can also show the others below (a way to check whether an item was
+// already claimed). Recovered and Archived listings are only visible to the owner and admins.
+const PUBLIC_STATUSES = [
+  STATUS.ACTIVE, STATUS.PENDING_CLAIM, STATUS.EXPIRED, STATUS.CLAIMED, STATUS.PENDING_RECOVERY,
+];
 
 function canTransition(from, to) {
   return (TRANSITIONS[from] || []).includes(to);

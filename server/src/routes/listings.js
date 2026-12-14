@@ -1,11 +1,12 @@
 // Listing endpoints (API Reference section 4).
+//   GET    /listings               Browse: search, filters, sort, pagination (US-3.1 to US-3.5)
 //   POST   /listings               create (US-2.1)
 //   GET    /listings/:id           view (US-2.3)
 //   PUT    /listings/:id           edit, owner only (US-2.4)
 //   DELETE /listings/:id           soft delete, owner only (US-2.4)
 //   PUT    /listings/:id/renew     Expired -> Active, owner only (US-2.8)
 //   PUT    /listings/:id/archive   Expired -> Archived, owner only (US-2.8)
-// Browsing and searching (GET /listings) is built in Sprint 3.
+//   POST   /listings/:id/flag      report a listing to the admins (US-5.5)
 const express = require('express');
 
 const db = require('../db');
@@ -15,6 +16,8 @@ const asyncHandler = require('../utils/asyncHandler');
 const { fetchListing, toListing } = require('../utils/listingQueries');
 const { validateListingInput, readReferenceIds } = require('../utils/listingValidators');
 const { STATUS, canTransition, isPublicStatus } = require('../utils/listingStatus');
+const { parseBrowseQuery, buildBrowseSql, PAGE_SIZE } = require('../utils/listingSearch');
+const { isAdmin } = require('../utils/roles');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -37,9 +40,38 @@ async function loadReferences(body) {
 async function canView(listing, session) {
   if (listing.user_id === session.userId) return true;
   if (isPublicStatus(listing.status)) return true;
-  const { rows } = await db.query('SELECT role FROM users WHERE user_id = $1', [session.userId]);
-  return Boolean(rows[0] && rows[0].role === 'Admin');
+  return isAdmin(session.userId);
 }
+
+// ------------------------------------------------------------ browse
+// Returns one page (12 listings) with the total, so the page can draw numbered pagination.
+// Status rules: default Active; All = every status except Recovered and Archived;
+// Recovered is for admins only (403 for everyone else); Archived is never listed.
+router.get('/', asyncHandler(async (req, res) => {
+  const admin = await isAdmin(req.session.userId);
+  const { errors, forbidden, params } = parseBrowseQuery(req.query, { isAdmin: admin });
+
+  if (forbidden) {
+    return res.status(403).json({ message: 'Only administrators can view Recovered listings' });
+  }
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ message: 'Invalid filter parameters', errors });
+  }
+
+  const sql = buildBrowseSql(params);
+  const [list, count] = await Promise.all([
+    db.query(sql.listSql, sql.listValues),
+    db.query(sql.countSql, sql.countValues),
+  ]);
+
+  const totalResults = count.rows[0].total;
+  res.json({
+    items: list.rows.map((row) => toListing(row, req.session.userId)),
+    page: params.page,
+    totalPages: Math.ceil(totalResults / PAGE_SIZE),
+    totalResults,
+  });
+}));
 
 // ------------------------------------------------------------ create
 router.post('/', asyncHandler(async (req, res) => {
@@ -94,6 +126,38 @@ router.put('/:id', loadListing, requireOwner, asyncHandler(async (req, res) => {
 
   const listing = await fetchListing(req.listing.listing_id);
   res.json(toListing(listing, req.session.userId));
+}));
+
+// -------------------------------------------------------------- report
+// Any logged-in user can report someone else's listing. Admins review it in the Flagged queue.
+router.post('/:id/flag', loadListing, asyncHandler(async (req, res) => {
+  if (req.listing.user_id === req.session.userId) {
+    return res.status(403).json({ message: 'You cannot report your own listing' });
+  }
+  if (!(await canView(req.listing, req.session))) {
+    return res.status(404).json({ message: 'Listing not found' });
+  }
+
+  const reason = typeof (req.body || {}).reason === 'string' ? req.body.reason.trim() : '';
+  if (!reason) {
+    return res.status(400).json({ message: 'Invalid report', errors: { reason: 'Tell us what is wrong with this listing' } });
+  }
+  if (reason.length > 300) {
+    return res.status(400).json({ message: 'Invalid report', errors: { reason: 'Reason must be 300 characters or fewer' } });
+  }
+
+  try {
+    await db.query(
+      'INSERT INTO flags (listing_id, reporter_id, reason) VALUES ($1, $2, $3)',
+      [req.listing.listing_id, req.session.userId, reason]
+    );
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ message: 'You have already reported this listing' });
+    }
+    throw err;
+  }
+  res.status(201).json({ message: 'Thank you. An administrator will review this listing.' });
 }));
 
 // ------------------------------------------------------------ delete

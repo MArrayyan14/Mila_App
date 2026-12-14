@@ -78,12 +78,64 @@ CREATE TABLE IF NOT EXISTS claims (
 CREATE UNIQUE INDEX IF NOT EXISTS uniq_pending_claim
   ON claims (listing_id, claimant_id) WHERE status = 'Pending';
 
--- Sprint 2: Listing renewal and indexes
+-- ---------------------------------------------------------------------------
+-- Sprint 2 additions (safe to run on a database that already has Sprint 1 tables)
+-- ---------------------------------------------------------------------------
+
+-- Set when an owner renews an Expired listing, so the 60-day clock restarts.
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS renewed_at TIMESTAMPTZ;
 
-CREATE INDEX IF NOT EXISTS idx_listings_user ON listings (user_id);
+-- T-3.1: full-text search column (title + description) used by Browse in Sprint 3.
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS search_vector tsvector
+  GENERATED ALWAYS AS (
+    to_tsvector('english', coalesce(title, '') || ' ' || coalesce(description, ''))
+  ) STORED;
+
+CREATE INDEX IF NOT EXISTS idx_listings_search   ON listings USING GIN (search_vector);
+CREATE INDEX IF NOT EXISTS idx_listings_user     ON listings (user_id);
 CREATE INDEX IF NOT EXISTS idx_listings_category ON listings (category_id);
 CREATE INDEX IF NOT EXISTS idx_listings_location ON listings (location_id);
-CREATE INDEX IF NOT EXISTS idx_listings_type ON listings (type);
-CREATE INDEX IF NOT EXISTS idx_listings_status ON listings (status);
-CREATE INDEX IF NOT EXISTS idx_listings_created ON listings (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_listings_type     ON listings (type);
+CREATE INDEX IF NOT EXISTS idx_listings_status   ON listings (status);
+CREATE INDEX IF NOT EXISTS idx_listings_created  ON listings (created_at DESC);
+
+-- T-4.1: the claims table above already has status, rejection_reason and created_at,
+-- and the one-pending-claim-per-user rule. These indexes speed up the Sprint 4 queries.
+CREATE INDEX IF NOT EXISTS idx_claims_listing  ON claims (listing_id);
+CREATE INDEX IF NOT EXISTS idx_claims_claimant ON claims (claimant_id);
+
+-- ---------------------------------------------------------------------------
+-- Sprint 3 additions (safe to run on a database that already has Sprint 1 and 2)
+-- ---------------------------------------------------------------------------
+
+-- Admins can suspend accounts. Suspended users cannot log in.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- T-5.4: reports ("flags") of inappropriate listings, reviewed by an admin.
+CREATE TABLE IF NOT EXISTS flags (
+  flag_id      SERIAL PRIMARY KEY,
+  listing_id   INTEGER NOT NULL REFERENCES listings (listing_id),
+  reporter_id  INTEGER NOT NULL REFERENCES users (user_id),
+  reason       VARCHAR(300) NOT NULL,
+  status       VARCHAR(10) NOT NULL DEFAULT 'Open'
+               CHECK (status IN ('Open', 'Dismissed', 'Removed')),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolved_by  INTEGER REFERENCES users (user_id),
+  resolved_at  TIMESTAMPTZ
+);
+
+-- A user can only have one open report on the same listing.
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_open_flag ON flags (listing_id, reporter_id) WHERE status = 'Open';
+CREATE INDEX IF NOT EXISTS idx_flags_status ON flags (status);
+
+-- T-6.2: in-app notifications.
+CREATE TABLE IF NOT EXISTS notifications (
+  notification_id  SERIAL PRIMARY KEY,
+  user_id          INTEGER NOT NULL REFERENCES users (user_id),
+  type             VARCHAR(40) NOT NULL,
+  message          VARCHAR(300) NOT NULL,
+  link             VARCHAR(200),
+  is_read          BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_read, created_at DESC);
