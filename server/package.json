@@ -1,14 +1,16 @@
 {
   "name": "mila-server",
   "version": "0.1.0",
-  "description": "Mila? API - Sprint 1 (authentication and account management)",
+  "description": "Mila? API - Sprints 1 to 4 (accounts, listings, search, admin, claims and recovery)",
   "main": "src/index.js",
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
     "migrate": "node db/migrate.js",
     "seed": "node db/seed.js",
-    "seed:admin": "node db/seed-admin.js"
+    "seed:admin": "node db/seed-admin.js",
+    "expire": "node src/jobs/runExpiryOnce.js",
+    "seed:listings": "node db/seed-listings.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -17,6 +19,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-session": "^1.18.0",
+    "node-cron": "^3.0.3",
     "nodemailer": "^6.9.14",
     "pg": "^8.12.0"
   },
