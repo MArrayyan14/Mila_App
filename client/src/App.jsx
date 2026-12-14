@@ -7,9 +7,20 @@ import VerifyEmail from './pages/VerifyEmail.jsx';
 import Login from './pages/Login.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
-import Home from './pages/Home.jsx';
+import Browse from './pages/Browse.jsx';
+import Notifications from './pages/Notifications.jsx';
+import AdminLayout from './components/AdminLayout.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
+import AdminListings from './pages/AdminListings.jsx';
+import AdminFlagged from './pages/AdminFlagged.jsx';
+import AdminReference from './pages/AdminReference.jsx';
+import AdminUsers from './pages/AdminUsers.jsx';
 import Profile from './pages/Profile.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
+import NewListing from './pages/NewListing.jsx';
+import EditListing from './pages/EditListing.jsx';
+import ListingDetail from './pages/ListingDetail.jsx';
+import MyListings from './pages/MyListings.jsx';
 
 function NotFound() {
   return (
@@ -34,20 +45,25 @@ export default function App() {
       {/* Pages that need a login */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Browse />} />
           <Route path="/profile" element={<Profile />} />
-          <Route
-            path="/my-listings"
-            element={<ComingSoon title="My Listings" text="Your reported items will appear here once listings are built in Sprint 2." />}
-          />
+          <Route path="/my-listings" element={<MyListings />} />
           <Route
             path="/my-claims"
             element={<ComingSoon title="My Claims" text="Claims you submit will appear here once claims are built in Sprint 4." />}
           />
-          <Route
-            path="/listings/new"
-            element={<ComingSoon title="Report an item" text="The Report an Item form arrives in Sprint 2." />}
-          />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="listings" element={<AdminListings />} />
+            <Route path="flagged" element={<AdminFlagged />} />
+            <Route path="categories" element={<AdminReference kind="categories" />} />
+            <Route path="locations" element={<AdminReference kind="locations" />} />
+            <Route path="users" element={<AdminUsers />} />
+          </Route>
+          <Route path="/listings/new" element={<NewListing />} />
+          <Route path="/listings/:id" element={<ListingDetail />} />
+          <Route path="/listings/:id/edit" element={<EditListing />} />
         </Route>
       </Route>
 
