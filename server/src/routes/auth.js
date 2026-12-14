@@ -186,6 +186,14 @@ router.post('/login', asyncHandler(async (req, res) => {
     });
   }
 
+  // Admins can suspend accounts. The password was right, so it is safe to say why login is refused.
+  if (user.is_suspended) {
+    return res.status(403).json({
+      code: 'ACCOUNT_SUSPENDED',
+      message: 'This account has been suspended. Please contact an administrator.',
+    });
+  }
+
   if (!user.is_verified) {
     return res.status(403).json({
       code: 'EMAIL_NOT_VERIFIED',
