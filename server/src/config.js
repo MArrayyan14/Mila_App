@@ -38,10 +38,23 @@ module.exports = {
     resetTemplateId: Number(
       process.env.BREVO_RESET_TEMPLATE_ID || 2
     ),
+    // Sprint 2: "your listing has expired" reminder
+    expiryTemplateId: Number(
+      process.env.BREVO_EXPIRY_TEMPLATE_ID || 3
+    ),
+    // Sprint 4: one generic template used for every claim and recovery email
+    notificationTemplateId: Number(
+      process.env.BREVO_NOTIFICATION_TEMPLATE_ID || 4
+    ),
   },
 
   // Rules from Milestone 2
   lockout: { maxAttempts: 5, windowMinutes: 15, lockMinutes: 15 },
   verificationTokenHours: 24,
   resetTokenHours: 1,
+
+  // Sprint 2: listings with no claims expire after 60 days (checked daily at 02:00 by default)
+  expiryDays: 60,
+  expiryCron: process.env.EXPIRY_CRON || '0 2 * * *',
+  expiryJobEnabled: process.env.EXPIRY_JOB_ENABLED !== 'false',
 };
