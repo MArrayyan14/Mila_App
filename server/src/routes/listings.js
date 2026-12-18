@@ -15,9 +15,10 @@ const { loadListing, requireOwner } = require('../middleware/listingAccess');
 const asyncHandler = require('../utils/asyncHandler');
 const { fetchListing, toListing } = require('../utils/listingQueries');
 const { validateListingInput, readReferenceIds } = require('../utils/listingValidators');
-const { STATUS, canTransition, isPublicStatus } = require('../utils/listingStatus');
+const { STATUS, canTransition } = require('../utils/listingStatus');
 const { parseBrowseQuery, buildBrowseSql, PAGE_SIZE } = require('../utils/listingSearch');
 const { isAdmin } = require('../utils/roles');
+const { canViewListing, buildListingDetail } = require('../utils/listingDetail');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -32,15 +33,6 @@ async function loadReferences(body) {
     ? (await db.query('SELECT * FROM locations WHERE location_id = $1', [locationId])).rows[0]
     : undefined;
   return { category, location };
-}
-
-// Is this logged-in user allowed to open this listing? Owners and admins always can.
-// Everyone else only sees listings with a public status (Active, Pending Claim, Expired).
-// Sprint 4 will also let the accepted claimant open a Claimed listing.
-async function canView(listing, session) {
-  if (listing.user_id === session.userId) return true;
-  if (isPublicStatus(listing.status)) return true;
-  return isAdmin(session.userId);
 }
 
 // ------------------------------------------------------------ browse
@@ -98,10 +90,11 @@ router.post('/', asyncHandler(async (req, res) => {
 
 // -------------------------------------------------------------- view
 router.get('/:id', loadListing, asyncHandler(async (req, res) => {
-  if (!(await canView(req.listing, req.session))) {
+  if (!(await canViewListing(req.listing, req.session))) {
     return res.status(404).json({ message: 'Listing not found' });
   }
-  res.json(toListing(req.listing, req.session.userId));
+  // The detail page also needs to know about claims and the handover (see utils/listingDetail.js).
+  res.json(await buildListingDetail(req.listing, req.session.userId));
 }));
 
 // -------------------------------------------------------------- edit
@@ -134,7 +127,7 @@ router.post('/:id/flag', loadListing, asyncHandler(async (req, res) => {
   if (req.listing.user_id === req.session.userId) {
     return res.status(403).json({ message: 'You cannot report your own listing' });
   }
-  if (!(await canView(req.listing, req.session))) {
+  if (!(await canViewListing(req.listing, req.session))) {
     return res.status(404).json({ message: 'Listing not found' });
   }
 

@@ -139,3 +139,31 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_read, created_at DESC);
+
+-- ---------------------------------------------------------------------------
+-- Sprint 4 additions (safe to run on a database that already has Sprints 1 to 3)
+-- ---------------------------------------------------------------------------
+
+-- A claimant can withdraw their own pending claim, so claims get a fifth status.
+ALTER TABLE claims DROP CONSTRAINT IF EXISTS claims_status_check;
+ALTER TABLE claims ADD CONSTRAINT claims_status_check
+  CHECK (status IN ('Pending', 'Accepted', 'Rejected', 'Closed', 'Withdrawn'));
+
+-- Shown to claimants whose claim was closed when another claim was accepted.
+ALTER TABLE claims ADD COLUMN IF NOT EXISTS system_message VARCHAR(200);
+
+-- A listing can only ever have one accepted claim.
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_accepted_claim ON claims (listing_id) WHERE status = 'Accepted';
+
+-- "I found this": a finder tells the owner of a Lost listing they have the item.
+CREATE TABLE IF NOT EXISTS found_responses (
+  response_id        SERIAL PRIMARY KEY,
+  listing_id         INTEGER NOT NULL REFERENCES listings (listing_id),
+  responder_id       INTEGER NOT NULL REFERENCES users (user_id),
+  message            VARCHAR(500) NOT NULL,
+  preferred_contact  VARCHAR(100) NOT NULL,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One response per person per listing.
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_found_response ON found_responses (listing_id, responder_id);

@@ -1,6 +1,7 @@
 // Account endpoints for the logged-in user (API Reference section 3).
 //   GET /users/me     PUT /users/me     PUT /users/me/password
 //   GET /users/me/listings   (the user's own listings, optional ?status=)
+//   GET /users/me/claims     (the claims the user submitted, with the owner's contact once accepted)
 const express = require('express');
 const bcrypt = require('bcryptjs');
 
@@ -14,6 +15,7 @@ const {
 } = require('../utils/validators');
 const { LISTING_SELECT, toListing } = require('../utils/listingQueries');
 const { LISTING_STATUSES } = require('../utils/listingStatus');
+const { toMyClaim } = require('../utils/claimSerializer');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -142,6 +144,23 @@ router.get('/me/listings', asyncHandler(async (req, res) => {
 
   const { rows } = await db.query(`${LISTING_SELECT} ${where} ORDER BY l.created_at DESC`, params);
   res.json(rows.map((row) => toListing(row, req.session.userId)));
+}));
+
+// ------------------------------------------------------ GET /users/me/claims
+// Newest first, every status. The owner's phone number and email are only included on an
+// Accepted claim (see utils/claimSerializer.js).
+router.get('/me/claims', asyncHandler(async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT c.*, l.title, l.type, l.status AS listing_status, l.image_url, l.deleted_at,
+            o.full_name AS owner_name, o.contact_number AS owner_contact_number, o.university_email AS owner_email
+       FROM claims c
+       JOIN listings l ON l.listing_id = c.listing_id
+       JOIN users o    ON o.user_id = l.user_id
+      WHERE c.claimant_id = $1
+      ORDER BY c.created_at DESC, c.claim_id DESC`,
+    [req.session.userId]
+  );
+  res.json(rows.map(toMyClaim));
 }));
 
 module.exports = router;
