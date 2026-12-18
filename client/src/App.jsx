@@ -16,7 +16,7 @@ import AdminFlagged from './pages/AdminFlagged.jsx';
 import AdminReference from './pages/AdminReference.jsx';
 import AdminUsers from './pages/AdminUsers.jsx';
 import Profile from './pages/Profile.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
+import MyClaims from './pages/MyClaims.jsx';
 import NewListing from './pages/NewListing.jsx';
 import EditListing from './pages/EditListing.jsx';
 import ListingDetail from './pages/ListingDetail.jsx';
@@ -48,10 +48,7 @@ export default function App() {
           <Route path="/" element={<Browse />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/my-listings" element={<MyListings />} />
-          <Route
-            path="/my-claims"
-            element={<ComingSoon title="My Claims" text="Claims you submit will appear here once claims are built in Sprint 4." />}
-          />
+          <Route path="/my-claims" element={<MyClaims />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />

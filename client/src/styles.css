@@ -437,6 +437,57 @@ a { color: var(--primary); }
 .notification-message { font-weight: 600; }
 .notification-time { color: var(--muted); font-size: 0.88rem; }
 
+
+/* ================= Sprint 4: claims and handover ================= */
+
+.alert-success { background: #e9f6f0; color: #17543d; }
+.modal-wide { max-width: 520px; max-height: 92vh; overflow-y: auto; }
+.modal-wide .field { margin-bottom: 0.9rem; }
+
+/* owner tabs on the detail page */
+.tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); margin: 1rem 0 1.25rem; }
+.tab {
+  font: inherit; font-weight: 600; padding: 0.55rem 1rem; cursor: pointer; background: none; color: var(--ink);
+  border: none; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--primary); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* claims */
+.claim-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.claim-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem;
+}
+.claim-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.5rem; }
+.claim-proof { margin: 0 0 0.6rem; white-space: pre-wrap; }
+.claim-photo { display: inline-block; margin-bottom: 0.6rem; }
+.claim-photo img { max-width: 160px; max-height: 120px; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.contact-box {
+  margin: 0.4rem 0 0.6rem; padding: 0.7rem 0.9rem; border-radius: 8px;
+  background: #e9f6f0; border: 1px solid #b7dfcd; color: #17543d;
+}
+.contact-box .field-hint { color: #2f6a55; }
+.claim-card-wide .claim-proof { margin-top: 0.75rem; }
+.claim-item { display: flex; gap: 1rem; align-items: flex-start; }
+.claim-item .listing-title { margin-bottom: 0.2rem; }
+.claim-item .muted { margin: 0; font-size: 0.92rem; }
+.listing-thumb.small { flex: 0 0 72px; height: 72px; }
+
+.claim-pending { border-color: #f0d9a3; background: #fdf5e1; color: #8a5a00; }
+.claim-accepted { border-color: #b7dfcd; background: #e9f6f0; color: var(--found); }
+.claim-rejected { border-color: #e3b9b9; background: var(--error-bg); color: var(--error-text); }
+.claim-closed, .claim-withdrawn { background: #eef0f4; color: var(--muted); }
+
+/* handover */
+.recovery-panel {
+  margin: 0.5rem 0 1rem; padding: 1rem 1.1rem; border-radius: 10px;
+  background: #f4f7fe; border: 1px solid #b8c7ea;
+}
+.recovery-panel h2 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.recovery-panel p { margin: 0 0 0.75rem; }
+.recovery-panel .alert { margin: 0; }
+.recovery-panel .actions-row { margin-top: 0; }
+
 /* ---------- small screens ---------- */
 @media (max-width: 800px) {
   .auth-page { grid-template-columns: 1fr; }
@@ -460,4 +511,5 @@ a { color: var(--primary); }
   .browse-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
   .results-bar { align-items: flex-start; }
   .bar-chart { gap: 0.3rem; }
+  .claim-item { flex-direction: column; }
 }
