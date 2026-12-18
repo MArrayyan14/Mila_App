@@ -5,7 +5,7 @@ import AuthLayout from '../components/AuthLayout.jsx';
 import PasswordField from '../components/PasswordField.jsx';
 import { api, ApiError } from '../api.js';
 import { useToast } from '../context/ToastContext.jsx';
-import { ALLOWED_EMAIL_DOMAIN, isValidPassword, isValidUniversityEmail } from '../utils/validation.js';
+import { EMAIL_DOMAINS_TEXT, EMAIL_PLACEHOLDER, isValidPassword, isValidUniversityEmail } from '../utils/validation.js';
 
 const emptyForm = { fullName: '', universityEmail: '', role: 'Student', password: '', confirmPassword: '' };
 
@@ -13,7 +13,7 @@ function validate(form) {
   const errors = {};
   if (!form.fullName.trim()) errors.fullName = 'Enter your full name';
   if (!isValidUniversityEmail(form.universityEmail)) {
-    errors.universityEmail = `Use your university email (@${ALLOWED_EMAIL_DOMAIN})`;
+    errors.universityEmail = `Use your university email (${EMAIL_DOMAINS_TEXT})`;
   }
   if (!isValidPassword(form.password)) {
     errors.password = 'Password must be at least 8 characters and include a letter and a number';
@@ -100,7 +100,7 @@ export default function Signup() {
           <label htmlFor="universityEmail">University email</label>
           <input
             id="universityEmail" type="email" autoComplete="email" value={form.universityEmail}
-            placeholder={`name@${ALLOWED_EMAIL_DOMAIN}`}
+            placeholder={EMAIL_PLACEHOLDER}
             onChange={(e) => update('universityEmail')(e.target.value)}
             aria-invalid={errors.universityEmail ? 'true' : 'false'}
           />

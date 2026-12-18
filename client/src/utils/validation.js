@@ -6,6 +6,10 @@ export const ALLOWED_EMAIL_DOMAIN = (
   .map(domain => domain.trim().toLowerCase())
   .filter(Boolean);
 
+// For messages and placeholders: "@iba.edu.pk or @khi.iba.edu.pk" and "name@iba.edu.pk".
+export const EMAIL_DOMAINS_TEXT = ALLOWED_EMAIL_DOMAIN.map((domain) => `@${domain}`).join(' or ');
+export const EMAIL_PLACEHOLDER = `name@${ALLOWED_EMAIL_DOMAIN[0]}`;
+
 const emailPattern = new RegExp(
   `^[a-z0-9._%+-]+@(${ALLOWED_EMAIL_DOMAIN
     .map(domain => domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))

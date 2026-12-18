@@ -13,6 +13,9 @@ const listingRoutes = require('./routes/listings');
 const referenceRoutes = require('./routes/reference');
 const adminRoutes = require('./routes/admin');
 const notificationRoutes = require('./routes/notifications');
+const listingClaimRoutes = require('./routes/listingClaims');
+const recoveryRoutes = require('./routes/recovery');
+const claimRoutes = require('./routes/claims');
 const { startExpiryJob } = require('./jobs/expiryJob');
 
 const app = express();
@@ -50,7 +53,10 @@ api.get('/health/db', async (req, res, next) => {
 });
 api.use('/auth', authRoutes);
 api.use('/users', userRoutes);
+api.use('/listings', listingClaimRoutes); // /listings/:id/claims, /found-response, /responses
+api.use('/listings', recoveryRoutes);     // /listings/:id/recover/...
 api.use('/listings', listingRoutes);
+api.use('/claims', claimRoutes);
 api.use('/admin', adminRoutes);
 api.use('/notifications', notificationRoutes);
 api.use(referenceRoutes); // GET /categories and GET /locations

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import { api } from '../api.js';
-import { ALLOWED_EMAIL_DOMAIN, isValidUniversityEmail } from '../utils/validation.js';
+import { EMAIL_DOMAINS_TEXT, EMAIL_PLACEHOLDER, isValidUniversityEmail } from '../utils/validation.js';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -15,7 +15,7 @@ export default function ForgotPassword() {
     event.preventDefault();
     setError('');
     if (!isValidUniversityEmail(email)) {
-      setError(`Enter your university email (@${ALLOWED_EMAIL_DOMAIN})`);
+      setError(`Enter your university email (${EMAIL_DOMAINS_TEXT})`);
       return;
     }
     setSubmitting(true);
@@ -47,7 +47,7 @@ export default function ForgotPassword() {
           <label htmlFor="email">University email</label>
           <input
             id="email" type="email" autoComplete="email" value={email}
-            placeholder={`name@${ALLOWED_EMAIL_DOMAIN}`}
+            placeholder={EMAIL_PLACEHOLDER}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>

@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import { api } from '../api.js';
 import { useToast } from '../context/ToastContext.jsx';
-import { ALLOWED_EMAIL_DOMAIN, isValidUniversityEmail } from '../utils/validation.js';
+import { EMAIL_DOMAINS_TEXT, EMAIL_PLACEHOLDER, isValidUniversityEmail } from '../utils/validation.js';
 
 export default function VerifyEmail() {
   const [params] = useSearchParams();
@@ -29,7 +29,7 @@ export default function VerifyEmail() {
   const resend = async (event) => {
     event.preventDefault();
     if (!isValidUniversityEmail(email)) {
-      toast(`Enter your university email (@${ALLOWED_EMAIL_DOMAIN})`, 'error');
+      toast(`Enter your university email (${EMAIL_DOMAINS_TEXT})`, 'error');
       return;
     }
     try {
@@ -60,7 +60,7 @@ export default function VerifyEmail() {
               <label htmlFor="resendEmail">University email</label>
               <input
                 id="resendEmail" type="email" value={email}
-                placeholder={`name@${ALLOWED_EMAIL_DOMAIN}`}
+                placeholder={EMAIL_PLACEHOLDER}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
